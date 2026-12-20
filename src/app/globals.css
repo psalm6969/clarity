@@ -250,9 +250,9 @@ form footer > button:first-child {
   box-shadow: 0 5px 14px #7357d94d;
 }
 #privacy {
-  justify-content: center;
+  align-items: flex-start;
   gap: 7px;
-  margin: 22px auto 0;
+  margin: 8px 0 14px;
   text-wrap: pretty;
 }
 .warning,
@@ -283,6 +283,7 @@ form footer > button:first-child {
 .result {
   overflow-wrap: anywhere;
   outline-offset: 4px;
+  padding-bottom: 16px;
 }
 .result p,
 dialog p {
@@ -294,7 +295,15 @@ dialog p {
   border-top: 1px solid var(--line);
   padding-top: 16px;
 }
-.result footer button {
+.result-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.result-actions button {
   color: #5942b6;
 }
 .copy {
@@ -313,7 +322,7 @@ dialog p {
   max-width: 200px;
   z-index: 1;
 }
-footer .copy [role="status"] {
+.result-actions .copy [role="status"] {
   left: 0;
 }
 small,
@@ -477,7 +486,7 @@ dialog::backdrop {
   #privacy {
     font-size: 12px;
     align-items: flex-start;
-    margin: 16px 6px 0;
+    margin: 8px 0 12px;
   }
 }
 @media (max-width: 400px) {
@@ -488,7 +497,7 @@ dialog::backdrop {
   .example {
     font-size: 12px;
   }
-  .result footer button {
+  .result-actions button {
     padding-inline: 2px;
   }
 }
@@ -500,7 +509,7 @@ dialog::backdrop {
     padding-inline: 6px;
     font-size: 14px;
   }
-  .result footer {
+  .result-actions {
     flex-wrap: wrap;
   }
 }

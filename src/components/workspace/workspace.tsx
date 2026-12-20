@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { motion, MotionConfig, useReducedMotion } from "motion/react";
 import {
   Clipboard,
@@ -12,10 +12,28 @@ import {
   RotateCcw,
   CircleAlert,
 } from "lucide-react";
-import { type State, example, validate, analyze, limit } from "./analysis";
+import {
+  type State,
+  example,
+  validate,
+  analyze,
+  limit,
+  connectionError,
+} from "./analysis";
 import { Result, Skeleton } from "./result";
 
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 export default function Workspace() {
+  const ready = useSyncExternalStore(
+    subscribe,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
+  const revision = useRef(0);
+  const inFlight = useRef(false);
   const [text, setText] = useState("");
   const [notice, setNotice] = useState("");
   const [state, setState] = useState<State>({ phase: "idle" });
@@ -30,25 +48,35 @@ export default function Workspace() {
     if (failed) retry.current?.focus();
   }, [failed]);
   function edit(next: string) {
+    revision.current++;
     setState({ phase: "idle" });
     setText(next);
-    setNotice(next.length > limit ? validate(next) : "");
+    setNotice(next.trim() ? validate(next) : "");
   }
   async function paste() {
     const field = input.current;
+    const operation = ++revision.current;
     try {
       const value = await navigator.clipboard.readText();
-      if (field?.value === text && !field.readOnly && !field.value) {
-        if (value) edit(value);
-        else setNotice("В буфере обмена нет текста.");
-      }
+      if (
+        operation !== revision.current ||
+        !field ||
+        field.readOnly ||
+        field.value
+      )
+        return;
+      field.focus();
+      if (value) edit(value);
+      else setNotice("В буфере обмена нет текста.");
     } catch {
+      if (operation !== revision.current) return;
       setNotice("Нет доступа к буферу обмена. Вставьте текст вручную.");
+      field?.focus();
     }
-    field?.focus();
   }
   async function submit() {
-    if (loading) return;
+    if (!ready || inFlight.current) return;
+    revision.current++;
     input.current?.blur();
     const warning = validate(text);
     setNotice(warning);
@@ -56,6 +84,7 @@ export default function Workspace() {
       input.current?.focus();
       return;
     }
+    inFlight.current = true;
     setState({ phase: "loading" });
     requestAnimationFrame(() => {
       output.current?.focus({ preventScroll: true });
@@ -64,7 +93,13 @@ export default function Workspace() {
         behavior: reduced ? "instant" : "smooth",
       });
     });
-    setState(await analyze({ transcript: text }));
+    try {
+      setState(await analyze({ transcript: text }));
+    } catch {
+      setState({ phase: "error", message: connectionError });
+    } finally {
+      inFlight.current = false;
+    }
   }
   return (
     <MotionConfig reducedMotion="user">
@@ -89,6 +124,7 @@ export default function Workspace() {
               layout: { duration: 0.45, ease: [0.2, 0.8, 0.2, 1] },
             }}
             className="paper"
+            method="post"
             onSubmit={(e) => {
               e.preventDefault();
               void submit();
@@ -133,7 +169,6 @@ export default function Workspace() {
             </div>
             <textarea
               id="transcript"
-              name="transcript"
               ref={input}
               readOnly={loading}
               autoComplete="off"
@@ -150,8 +185,11 @@ export default function Workspace() {
                 }
               }}
             />
-            <div id="count" className={text.length > limit ? "over" : ""}>
-              {text.length.toLocaleString("ru-RU")} / 20 000
+            <div
+              id="count"
+              className={text.trim().length > limit ? "over" : ""}
+            >
+              {text.trim().length.toLocaleString("ru-RU")} / 20 000
             </div>
             {notice && (
               <p className="warning" role="alert">
@@ -170,6 +208,14 @@ export default function Workspace() {
                 {state.message}
               </motion.div>
             )}
+            <p id="privacy">
+              <ShieldCheck />
+              <span>
+                Текст передаётся внешней ИИ-модели. Не отправляйте
+                конфиденциальные данные без разрешения. Clarity не сохраняет
+                историю встреч.
+              </span>
+            </p>
             <footer>
               {!text ? (
                 <button type="button" onClick={paste}>
@@ -179,7 +225,11 @@ export default function Workspace() {
               ) : (
                 <span className="keys">Ctrl / ⌘ + Enter</span>
               )}
-              <button ref={retry} className="primary" disabled={loading}>
+              <button
+                ref={retry}
+                className="primary"
+                disabled={!ready || loading}
+              >
                 {loading ? (
                   <LoaderCircle className="spin" />
                 ) : failed ? (
@@ -222,11 +272,6 @@ export default function Workspace() {
             </motion.div>
           )}
         </div>
-        <p id="privacy">
-          <ShieldCheck />
-          Для анализа текст передаётся внешней ИИ-модели. История встреч не
-          сохраняется.
-        </p>
       </motion.div>
     </MotionConfig>
   );

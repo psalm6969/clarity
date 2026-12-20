@@ -71,6 +71,13 @@ export function Result({ data }: { data: AnalyzeResponse }) {
       animate="visible"
       transition={{ staggerChildren: 0.09 }}
     >
+      <div className="result-actions">
+        <CopyButton value={all} label="Копировать всё" full />
+        <button onClick={() => download(data)}>
+          <Download />
+          Markdown
+        </button>
+      </div>
       <motion.section variants={appear}>
         <div className="row">
           <h2>
@@ -117,13 +124,6 @@ export function Result({ data }: { data: AnalyzeResponse }) {
           <p>{noTasks}</p>
         )}
       </motion.section>
-      <footer>
-        <CopyButton value={all} label="Копировать всё" full />
-        <button onClick={() => download(data)}>
-          <Download />
-          Markdown
-        </button>
-      </footer>
     </motion.div>
   );
 }

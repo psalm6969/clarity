@@ -5,6 +5,10 @@ import type {
 } from "@/types/analyze";
 
 export const limit = 20000;
+const bodyLimit = 102400;
+const timeoutMs = 125000;
+export const connectionError =
+  "Не удалось связаться с сервисом. Проверьте подключение и повторите запрос.";
 export const example = `Анна: Давайте сверим планы по запуску новой витрины. В пятницу показываем её команде.
 
 Илья: Первый экран готов. Я обновлю фотографии товаров до среды.
@@ -17,8 +21,9 @@ export const example = `Анна: Давайте сверим планы по з
 export const noTasks = "На встрече не обсуждались задачи";
 export function validate(transcript: string) {
   if (!transcript.trim()) return "Введите текст встречи или загрузите пример.";
-  if (transcript.length > limit) return "Сократите текст до 20 000 символов.";
-  if (new Blob([JSON.stringify({ transcript })]).size > 100000)
+  if (transcript.trim().length > limit)
+    return "Сократите текст до 20 000 символов.";
+  if (new Blob([JSON.stringify({ transcript })]).size > bodyLimit)
     return "Слишком большой запрос. Сократите текст или удалите специальные символы.";
   return "";
 }
@@ -56,8 +61,12 @@ export type State =
   | { phase: "error"; message: string }
   | { phase: "success"; data: AnalyzeResponse };
 export async function analyze(input: AnalyzeRequest): Promise<State> {
-  const signal = AbortSignal.timeout(125000);
+  let controller: AbortController | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
+    controller = new AbortController();
+    const signal = controller.signal;
+    timer = setTimeout(() => controller?.abort(), timeoutMs);
     const res = await fetch("/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -70,17 +79,25 @@ export async function analyze(input: AnalyzeRequest): Promise<State> {
         phase: "error",
         message: messages[res.status as AnalyzeErrorStatus] ?? messages[503],
       };
-    const data: unknown = await res.json().catch(() => null);
+    let data: unknown;
+    try {
+      data = await res.json();
+    } catch {
+      return {
+        phase: "error",
+        message: signal.aborted ? messages[504] : messages[502],
+      };
+    }
     return valid(data)
       ? { phase: "success", data }
       : { phase: "error", message: messages[502] };
   } catch {
     return {
       phase: "error",
-      message: signal.aborted
-        ? messages[504]
-        : "Не удалось связаться с сервисом. Проверьте подключение и повторите запрос.",
+      message: controller?.signal.aborted ? messages[504] : connectionError,
     };
+  } finally {
+    clearTimeout(timer);
   }
 }
 export function formatResult(
@@ -88,16 +105,18 @@ export function formatResult(
   markdown = false,
 ) {
   const safe = (s: string) =>
-    markdown ? s.replace(/[&*#<>_|~\\\[\]`]/g, "\\$&") : s;
+    markdown ? s.replace(/[\\`*_\[\]{}()#+\-.!|>~<=&]/g, "\\$&") : s;
+  const inline = (s: string) =>
+    safe(markdown ? s.replace(/\s+/g, " ").trim() : s);
   const list =
     tasks
       .map(
         ({ title, assignee, deadline }) =>
           "- " +
           [
-            safe(title),
-            assignee && "Ответственный: " + safe(assignee),
-            deadline && "Срок: " + safe(deadline),
+            inline(title),
+            assignee && "Ответственный: " + inline(assignee),
+            deadline && "Срок: " + inline(deadline),
           ]
             .filter(Boolean)
             .join(" · "),
@@ -109,7 +128,12 @@ export function formatResult(
     all:
       h +
       "Резюме\n\n" +
-      safe(summary) +
+      (markdown
+        ? summary
+            .split(/\r\n|\r|\n/)
+            .map((line) => safe(line.trim()))
+            .join("\n")
+        : summary) +
       "\n\n" +
       h +
       "Задачи\n\n" +
