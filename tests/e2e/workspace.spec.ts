@@ -87,6 +87,29 @@ for (const width of [1440, 768, 390, 320]) {
       await route.fulfill({ json: data });
     });
     await open(page);
+    const source = page.locator(".pane.source");
+    const protocol = page.locator(".pane.result");
+    await expect(protocol.getByText("Здесь появятся итоги")).toBeVisible();
+    await expect(page.locator(".mesh-gradient[aria-hidden=true]")).toHaveCount(
+      2,
+    );
+    const geometry = await page.locator(".pane").evaluateAll((panes) =>
+      panes.map((pane) => ({
+        box: pane.getBoundingClientRect().toJSON(),
+        radius: getComputedStyle(pane).borderRadius,
+        background: getComputedStyle(pane).backgroundColor,
+      })),
+    );
+    expect(geometry.map((pane) => pane.radius)).toEqual(["20px", "20px"]);
+    expect(geometry[0].background).toBe("rgb(36, 37, 44)");
+    expect(geometry[1].background).toBe("rgb(249, 249, 251)");
+    expect(geometry[0].box.x).toBe(width <= 760 ? 12 : 14);
+    if (width <= 760) {
+      expect(geometry[1].box.y - geometry[0].box.bottom).toBeCloseTo(10, 0);
+    } else {
+      expect(geometry[1].box.x - geometry[0].box.right).toBeCloseTo(10, 0);
+    }
+    await expect(source).toBeVisible();
     await shot(page, "idle-" + width);
     await page.getByText("Загрузить пример").click();
     const field = page.getByRole("textbox");

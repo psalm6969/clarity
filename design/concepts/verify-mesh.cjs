@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Standalone CommonJS design tooling. */
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const { html } = require("./render.cjs");

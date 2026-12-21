@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Standalone CommonJS design tooling. */
 const fs = require("node:fs"),
   path = require("node:path");
 const { chromium } = require("playwright");

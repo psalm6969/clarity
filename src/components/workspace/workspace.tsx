@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef, useEffect, useSyncExternalStore } from "react";
-import { motion, MotionConfig, useReducedMotion } from "motion/react";
+import { motion, MotionConfig } from "motion/react";
 import {
   Clipboard,
   FileText,
@@ -20,7 +20,8 @@ import {
   limit,
   connectionError,
 } from "./analysis";
-import { Result, Skeleton } from "./result";
+import { Result, ResultActions, Skeleton } from "./result";
+import { MeshBackground } from "./mesh-background";
 
 const subscribe = () => () => {};
 const getClientSnapshot = () => true;
@@ -39,7 +40,6 @@ export default function Workspace() {
   const [state, setState] = useState<State>({ phase: "idle" });
   const input = useRef<HTMLTextAreaElement>(null);
   const output = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
   const loading = state.phase === "loading",
     split = loading || state.phase === "success",
     failed = state.phase === "error";
@@ -90,7 +90,7 @@ export default function Workspace() {
       output.current?.focus({ preventScroll: true });
       output.current?.scrollIntoView({
         block: "nearest",
-        behavior: reduced ? "instant" : "smooth",
+        behavior: "instant",
       });
     });
     try {
@@ -103,34 +103,18 @@ export default function Workspace() {
   }
   return (
     <MotionConfig reducedMotion="user">
-      <motion.div
-        className={split ? "workspace split" : "workspace"}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-      >
-        <div className="intro">
-          <h1>Итоги встречи</h1>
-          <p>
-            {split
-              ? "Сверьте итоги с расшифровкой перед отправкой команде."
-              : "Вставьте расшифровку, чтобы получить краткое резюме и список задач."}
-          </p>
-        </div>
+      <div className="workspace">
         <div className="gridbox">
           <motion.form
-            layout={!reduced}
-            transition={{
-              layout: { duration: 0.45, ease: [0.2, 0.8, 0.2, 1] },
-            }}
-            className="paper"
+            className="pane source"
             method="post"
             onSubmit={(e) => {
               e.preventDefault();
               void submit();
             }}
           >
-            <div className="row">
+            <MeshBackground theme="dark" />
+            <div className="panehead row">
               <label htmlFor="transcript">
                 <AudioLines />
                 Расшифровка
@@ -167,24 +151,37 @@ export default function Workspace() {
                 </button>
               )}
             </div>
-            <textarea
-              id="transcript"
-              ref={input}
-              readOnly={loading}
-              autoComplete="off"
-              spellCheck={false}
-              value={text}
-              onChange={(e) => edit(e.target.value)}
-              aria-describedby="count privacy"
-              aria-invalid={!!notice && !!validate(text)}
-              placeholder="Вставьте текст встречи сюда…"
-              onKeyDown={(e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-                  e.preventDefault();
-                  void submit();
-                }
-              }}
-            />
+            <div className="editor">
+              <textarea
+                id="transcript"
+                ref={input}
+                readOnly={loading}
+                autoComplete="off"
+                spellCheck={false}
+                value={text}
+                onChange={(e) => edit(e.target.value)}
+                aria-describedby="count privacy"
+                aria-invalid={!!notice && !!validate(text)}
+                placeholder="Вставьте текст встречи сюда…"
+                onKeyDown={(e) => {
+                  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                    e.preventDefault();
+                    void submit();
+                  }
+                }}
+              />
+              {!text && (
+                <button
+                  className="paste"
+                  type="button"
+                  onClick={paste}
+                  aria-label="Вставить"
+                >
+                  <Clipboard />
+                  Из буфера обмена
+                </button>
+              )}
+            </div>
             <div
               id="count"
               className={text.trim().length > limit ? "over" : ""}
@@ -217,14 +214,7 @@ export default function Workspace() {
               </span>
             </p>
             <footer>
-              {!text ? (
-                <button type="button" onClick={paste}>
-                  <Clipboard />
-                  Вставить
-                </button>
-              ) : (
-                <span className="keys">Ctrl / ⌘ + Enter</span>
-              )}
+              <span className="keys">Ctrl / ⌘ + Enter</span>
               <button
                 ref={retry}
                 className="primary"
@@ -252,27 +242,43 @@ export default function Workspace() {
               </button>
             </footer>
           </motion.form>
-          {split && (
-            <motion.div
-              className="paper result"
-              ref={output}
-              tabIndex={-1}
-              role="region"
-              aria-label="Результат анализа"
-              aria-live="polite"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.3, delay: reduced ? 0 : 0.14 }}
-            >
-              {state.phase === "success" ? (
-                <Result data={state.data} />
-              ) : (
-                <Skeleton />
-              )}
-            </motion.div>
-          )}
+          <div
+            className="pane result"
+            ref={output}
+            tabIndex={split ? -1 : undefined}
+            role={split ? "region" : undefined}
+            aria-label={split ? "Результат анализа" : undefined}
+            aria-live={split ? "polite" : undefined}
+          >
+            <MeshBackground theme="light" />
+            <div className="panehead">
+              <h1>Протокол встречи</h1>
+              {state.phase === "success" && <ResultActions data={state.data} />}
+            </div>
+            {state.phase === "success" ? (
+              <Result data={state.data} />
+            ) : loading ? (
+              <Skeleton />
+            ) : (
+              <div className="empty">
+                <h2>Здесь появятся итоги</h2>
+                <p>
+                  Добавьте расшифровку и запустите анализ, чтобы получить резюме
+                  и задачи.
+                </p>
+                <div className="protocol-outline" aria-hidden="true">
+                  <div>
+                    <span>01</span>Резюме
+                  </div>
+                  <div>
+                    <span>02</span>Задачи
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      </motion.div>
+      </div>
     </MotionConfig>
   );
 }

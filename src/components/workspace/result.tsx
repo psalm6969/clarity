@@ -1,15 +1,7 @@
 "use client";
 import { useRef, useState, useEffect } from "react";
 import { motion } from "motion/react";
-import {
-  AlignLeft,
-  ListChecks,
-  UserRound,
-  CalendarDays,
-  Copy,
-  Check,
-  Download,
-} from "lucide-react";
+import { UserRound, CalendarDays, Copy, Check, Download } from "lucide-react";
 import type { AnalyzeResponse } from "@/types/analyze";
 import { formatResult, noTasks } from "./analysis";
 
@@ -63,36 +55,37 @@ function download(data: AnalyzeResponse) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
+export function ResultActions({ data }: { data: AnalyzeResponse }) {
+  return (
+    <div className="result-actions">
+      <CopyButton value={formatResult(data).all} label="Копировать всё" full />
+      <button onClick={() => download(data)}>
+        <Download />
+        Markdown
+      </button>
+    </div>
+  );
+}
 export function Result({ data }: { data: AnalyzeResponse }) {
-  const { list, all } = formatResult(data);
+  const { list } = formatResult(data);
   return (
     <motion.div
+      className="resultbody"
       initial="hidden"
       animate="visible"
       transition={{ staggerChildren: 0.09 }}
     >
-      <div className="result-actions">
-        <CopyButton value={all} label="Копировать всё" full />
-        <button onClick={() => download(data)}>
-          <Download />
-          Markdown
-        </button>
-      </div>
       <motion.section variants={appear}>
         <div className="row">
-          <h2>
-            <AlignLeft />
-            Резюме
-          </h2>
+          <h2>Резюме</h2>
           <CopyButton value={data.summary} label="Копировать резюме" />
         </div>
-        <p>{data.summary}</p>
+        <p className="summary">{data.summary}</p>
       </motion.section>
       <motion.section variants={appear}>
         <div className="row">
           <h2>
-            <ListChecks />
-            Задачи <small>{data.tasks.length}</small>
+            Задачи · <small>{data.tasks.length}</small>
           </h2>
           <CopyButton value={list} label="Копировать задачи" />
         </div>
@@ -121,7 +114,7 @@ export function Result({ data }: { data: AnalyzeResponse }) {
             ))}
           </ol>
         ) : (
-          <p>{noTasks}</p>
+          <p className="no-tasks">{noTasks}</p>
         )}
       </motion.section>
     </motion.div>
@@ -133,7 +126,7 @@ const appear = {
 };
 export function Skeleton() {
   return (
-    <div role="status">
+    <div role="status" className="loading">
       <h2>Анализируем встречу…</h2>
       <div className="skeleton" aria-hidden="true">
         {[92, 100, 65, 38, 95, 78, 86].map((w) => (
