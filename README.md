@@ -7,7 +7,7 @@ Clarity — веб-приложение для подготовки итогов
 Требуются Node.js 24 и npm 11.
 
 ```powershell
-git clone --branch dev/integration https://github.com/psalm6969/clarity.git
+git clone https://github.com/psalm6969/clarity.git
 cd clarity
 npm ci
 Copy-Item .env.example .env.local
