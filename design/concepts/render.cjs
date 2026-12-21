@@ -53,6 +53,17 @@ const fonts = ["Manrope", "Onest"]
     ),
   )
   .join("");
+function mesh(theme) {
+  const count = theme === "dark" ? 3 : 2;
+  return (
+    '<div class="mesh-gradient mesh-gradient--' +
+    theme +
+    '" aria-hidden="true">' +
+    '<span class="mesh-field"></span>'.repeat(count) +
+    "</div>"
+  );
+}
+
 function html(v, filled) {
   const a = v === "a",
     result = a ? "Итоги встречи" : "Протокол встречи";
@@ -84,11 +95,14 @@ function html(v, filled) {
     '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
     fonts +
     fs.readFileSync(path.join(__dirname, "concept.css"), "utf8") +
+    fs.readFileSync(path.join(__dirname, "mesh-gradient.css"), "utf8") +
     '</style><body class="' +
     v +
     '"><header><div class="nav"><div class="brand"><span class="mark"><b></b><b></b><b></b></span>Clarity</div><span class="crumb">Рабочее пространство</span></div>' +
     tool("CircleHelp", "Как это работает") +
-    '</header><main class="desk"><div class="hero"><h1>Разбор встречи</h1></div><div class="panes"><section class="source pane"><div class="panehead row"><h2 class="caption">' +
+    '</header><main class="desk"><div class="hero"><h1>Разбор встречи</h1></div><div class="panes"><section class="source pane">' +
+    (a ? "" : mesh("dark")) +
+    '<div class="panehead row"><h2 class="caption">' +
     icon("AudioLines") +
     'Расшифровка</h2><span class="action">' +
     (filled
@@ -117,7 +131,9 @@ function html(v, filled) {
     icon("ShieldCheck") +
     '<span>Текст передаётся внешней ИИ-модели. Не отправляйте конфиденциальные данные без разрешения. Clarity не сохраняет историю встреч.</span></div><div class="row controls"><span class="keys">Ctrl / ⌘ + Enter</span><span class="cta">' +
     icon("Sparkles") +
-    'Анализировать</span></div></div></section><section class="result pane"><div class="panehead row"><h2 class="caption">' +
+    'Анализировать</span></div></div></section><section class="result pane">' +
+    (a ? "" : mesh("light")) +
+    '<div class="panehead row"><h2 class="caption">' +
     icon("NotebookText") +
     result +
     "</h2>" +
@@ -132,7 +148,7 @@ function html(v, filled) {
     "</section></div></main></body></html>"
   );
 }
-(async () => {
+async function renderConcepts() {
   const browser = await chromium.launch();
   try {
     for (const [device, width, height] of [
@@ -142,8 +158,9 @@ function html(v, filled) {
       const page = await browser.newPage({
         viewport: { width, height },
         offline: true,
+        reducedMotion: "reduce",
       });
-      for (const variant of ["a", "b"])
+      for (const variant of process.argv.includes("--all") ? ["a", "b"] : ["b"])
         for (const filled of [false, true]) {
           await page.setContent(html(variant, filled));
           await page.evaluate(() => document.fonts.ready);
@@ -171,7 +188,12 @@ function html(v, filled) {
   } finally {
     await browser.close();
   }
-})().catch((e) => {
-  console.error(e);
-  process.exitCode = 1;
-});
+}
+
+module.exports = { html };
+if (require.main === module) {
+  renderConcepts().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

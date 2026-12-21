@@ -1,0 +1,157 @@
+/* Clarity adaptation of GooseUI Mesh Gradient (21st.dev, @goosen-x).
+   The soft falloff is painted into radial gradients, so no live blur is needed.
+   Only small transforms animate; the grain and the content remain stationary. */
+.b .source,
+.b .result {
+  position: relative;
+  isolation: isolate;
+}
+
+.b .source {
+  background: #24252c;
+}
+
+.b .result {
+  background: #f9f9fb;
+}
+
+.mesh-gradient {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mesh-field {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(var(--mesh-color) / var(--mesh-strength)) 0%,
+    rgb(var(--mesh-color) / calc(var(--mesh-strength) * 0.65)) 28%,
+    rgb(var(--mesh-color) / calc(var(--mesh-strength) * 0.24)) 51%,
+    rgb(var(--mesh-color) / 0) 72%
+  );
+  animation: clarity-mesh-drift var(--mesh-duration) ease-in-out infinite
+    alternate;
+}
+
+/* Graphite with three overlapping, low-saturation light fields. */
+.mesh-gradient--dark .mesh-field:nth-child(1) {
+  --mesh-color: 105 77 153;
+  --mesh-strength: 0.47;
+  --mesh-duration: 96s;
+  --mesh-travel-x: 5%;
+  --mesh-travel-y: 4%;
+  width: 158%;
+  height: min(108%, 860px);
+  left: -57%;
+  top: -29%;
+}
+
+.mesh-gradient--dark .mesh-field:nth-child(2) {
+  --mesh-color: 64 75 143;
+  --mesh-strength: 0.44;
+  --mesh-duration: 122s;
+  --mesh-travel-x: -5%;
+  --mesh-travel-y: 4%;
+  width: 155%;
+  height: min(88%, 740px);
+  left: 14%;
+  top: 20%;
+  animation-delay: -28s;
+}
+
+.mesh-gradient--dark .mesh-field:nth-child(3) {
+  --mesh-color: 92 65 139;
+  --mesh-strength: 0.34;
+  --mesh-duration: 114s;
+  --mesh-travel-x: 5%;
+  --mesh-travel-y: -4%;
+  width: 150%;
+  height: min(80%, 680px);
+  left: -58%;
+  top: 56%;
+  animation-delay: -37s;
+}
+
+/* Static fine film grain from the supplied GooseUI effect, toned down. */
+.mesh-gradient--dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.032;
+}
+
+/* Neutral reading surface. Two much weaker fields at opposite edges. */
+.mesh-gradient--light .mesh-field:nth-child(1) {
+  --mesh-color: 219 211 239;
+  --mesh-strength: 0.36;
+  --mesh-duration: 132s;
+  --mesh-travel-x: -4%;
+  --mesh-travel-y: 3%;
+  width: 106%;
+  height: min(110%, 870px);
+  top: -42%;
+  right: -41%;
+}
+
+.mesh-gradient--light .mesh-field:nth-child(2) {
+  --mesh-color: 213 219 230;
+  --mesh-strength: 0.29;
+  --mesh-duration: 142s;
+  --mesh-travel-x: 4%;
+  --mesh-travel-y: -3%;
+  width: 118%;
+  height: min(90%, 780px);
+  bottom: -37%;
+  left: -48%;
+  animation-delay: -24s;
+}
+
+@keyframes clarity-mesh-drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(var(--mesh-travel-x), var(--mesh-travel-y)) scale(1.04);
+  }
+}
+
+/* Keep text and separators legible over the brightest part of each mesh. */
+.b .source .panehead {
+  border-color: #565461;
+}
+
+.b .source .notice {
+  border-color: #565461;
+}
+
+.b .result .panehead {
+  border-color: #d5d6df;
+}
+
+.b .outline {
+  border-color: #d8d9e2;
+}
+
+.b .outline div {
+  border-color: #d8d9e2;
+  color: #625f6b;
+}
+
+.b .outline span,
+.b .number {
+  color: #696374;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mesh-gradient .mesh-field {
+    animation: none;
+    transform: none;
+  }
+}

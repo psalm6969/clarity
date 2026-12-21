@@ -343,7 +343,6 @@ header {
   min-height: calc(100vh - 53px);
 }
 .b .source {
-  background: #28282c;
   color: #f4f3f6;
   border: 0;
   padding: 27px clamp(22px, 3vw, 50px) 18px;
@@ -383,7 +382,6 @@ header {
 }
 .b .result {
   padding: 36px clamp(32px, 5vw, 88px);
-  background: #faf9f6;
 }
 .b .result .panehead {
   display: block;
