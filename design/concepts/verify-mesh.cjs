@@ -30,10 +30,14 @@ async function backgroundContrast(page, boxes) {
       return boxes.map((box, i) => {
         const foreground = luminance(foregrounds[i]);
         let minimum = Infinity;
-        for (let y = Math.ceil(box.y) + 2; y < box.y + box.height - 2; y += 5) {
+        for (
+          let y = Math.ceil(box.y) + 20;
+          y < box.y + box.height - 20;
+          y += 5
+        ) {
           for (
-            let x = Math.ceil(box.x) + 2;
-            x < box.x + box.width - 2;
+            let x = Math.ceil(box.x) + 20;
+            x < box.x + box.width - 20;
             x += 5
           ) {
             const offset = (y * image.width + x) * 4;
@@ -106,13 +110,23 @@ async function verify() {
           .evaluateAll((nodes) =>
             nodes.map((node) => node.getBoundingClientRect().toJSON()),
           );
+        const inset = width <= 760 ? 12 : 14;
+        assert.equal(boxes[0].x, inset);
+        assert.equal(width - boxes[1].right, inset);
+        assert.equal(boxes[0].y - 53, inset);
+        assert.ok(
+          await page
+            .locator(".pane")
+            .evaluateAll((nodes) =>
+              nodes.every(
+                (node) => getComputedStyle(node).borderRadius === "20px",
+              ),
+            ),
+        );
         if (width <= 760) {
-          assert.ok(boxes[1].y >= boxes[0].bottom, "Mobile panes stack");
+          assert.equal(boxes[1].y - boxes[0].bottom, 10, "Mobile gap");
         } else {
-          assert.ok(
-            boxes[1].x >= boxes[0].right,
-            "Desktop panes sit side by side",
-          );
+          assert.equal(boxes[1].x - boxes[0].right, 10, "Desktop gap");
         }
         const disabledMesh = await page.addStyleTag({
           content: ".mesh-gradient { display: none !important; }",
