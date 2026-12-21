@@ -44,3 +44,33 @@ test("number, period and direction of change are checked separately", () => {
     expect(checkFacts({ summary, tasks: [] }, scenario)).not.toEqual([]);
   }
 });
+
+
+test.each(cases.map((scenario, index) => ({ scenario, index: index + 1 })))(
+  "D13 $index accepts alternative factual formulations",
+  ({ scenario }) => {
+    for (const alternative of scenario.alternatives) {
+      expect(checkFacts(alternative, scenario)).toEqual([]);
+    }
+  },
+);
+
+test.each(cases.flatMap((scenario, index) =>
+  scenario.invalidSummaries.map((summary, variant) => ({
+    scenario, summary, index: index + 1, variant: variant + 1,
+  }))))("D13 $index rejects contradictory summary $variant", ({ scenario, summary }) => {
+    // Keep the tasks correct to isolate the semantic defect in the summary.
+    expect(checkFacts({ ...scenario.example, summary }, scenario)).not.toEqual([]);
+  });
+
+test.each(cases.flatMap((scenario, index) => scenario.example.tasks.map((task, taskIndex) =>
+  ({ scenario, task, taskIndex, index: index + 1 }))))(
+  "D13 $index rejects negated and tentative task titles ($taskIndex)",
+  ({ scenario, task, taskIndex }) => {
+    for (const title of ["Не " + task.title.toLowerCase(), "Отменить: " + task.title, "Предложили " + task.title.toLowerCase()]) {
+      const result = structuredClone(scenario.example);
+      result.tasks[taskIndex].title = title;
+      expect(checkFacts(result, scenario)).not.toEqual([]);
+    }
+  },
+);

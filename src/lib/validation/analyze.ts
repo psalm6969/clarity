@@ -9,13 +9,31 @@ export class AnalysisError extends Error {
 
 const input = z.strictObject({ transcript: z.string().trim().min(1) });
 const text = z.string().trim().min(1);
-// The prompt controls language; this guard catches missing Russian prose and
-// dominant foreign prose while allowing names, abbreviations and technical terms.
+// Look for substantive Russian text and independent English clauses. Treat Latin
+// noun phrases (including multiword terminology), names and identifiers as valid.
+// Grammatical cues are case-insensitive; capitalization is not a language signal.
 function hasRussianProse(value: string): boolean {
-  const russianWords = value.match(/[А-ЯЁа-яё]{2,}/gu) ?? [];
-  // Capitalized names, acronyms and mixed-case identifiers are common in Russian IT prose.
-  const foreignWords = value.match(/\b[a-z]{2,}\b/g) ?? [];
-  return russianWords.length > 0 && foreignWords.length <= russianWords.length * 3;
+  const words = value.match(/[А-ЯЁа-яё]{2,}/gu) ?? [];
+  const shortAcknowledgements = /^(?:да|нет|ок|ага|угу|так|ну)$/iu;
+  if (!words.some(word => !shortAcknowledgements.test(word))) return false;
+
+  const foreignRuns = value.match(/[A-Za-z]+(?:[-'][A-Za-z]+)*(?:[ \t]+[A-Za-z]+(?:[-'][A-Za-z]+)*)*/g) ?? [];
+  const clausePatterns = [
+    /\b(?:i|we|you|he|she|they|it)\s+(?:will|would|should|must|can|could|did|do|does|is|are|was|were|have|has|had|[a-z]+ed)\b/i,
+    /\b(?:will|would|should|must|could|cannot|was|were)\s+(?:not\s+)?[a-z]+\b/i,
+    /\b(?:the|a|an|our|their|this|that)\s+(?:[a-z-]+\s+){0,4}(?:is|are|has|have|decided|agreed|approved|rejected|discussed|planned|completed|reported|confirmed)\b/i,
+    /\b(?:decided|agreed|planned|promised|refused|needs?|wants?)\s+(?:to|that)\s+[a-z]+\b/i,
+    /\b(?:[a-z]{3,}(?:ed|es|s)|prepare|review|release|update|send|check)\s+(?:the|a|an|our|their|this|that)\s+[a-z]+\b/i,
+    /\b(?:is|are|has|have)\s+(?:not|responsible|ready|completed|approved|decided|agreed)\b/i,
+  ];
+  if (foreignRuns.some(run => clausePatterns.some(pattern => pattern.test(run)))) return false;
+
+  // Detect an English imperative in a separate sentence, without penalizing
+  // Russian actions followed by a product name or an English noun phrase.
+  const foreignImperative = /^(?:please\s+)?(?:deploy|update|review|release|prepare|check|send|complete|create|configure|finish|write|call|publish)\s+[a-z]/i;
+  return !value.split(/[.!?;\n]+/u).some(sentence =>
+    !/[А-ЯЁа-яё]/u.test(sentence) && foreignImperative.test(sentence.trim())
+  );
 }
 
 const russianText = text.refine(hasRussianProse);

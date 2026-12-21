@@ -178,3 +178,56 @@ test("escaped characters count toward the actual UTF-8 JSON byte limit", async (
   expect((await POST(request(JSON.stringify({ transcript })))).status).toBe(413);
   expect(network).not.toHaveBeenCalled();
 });
+
+
+test.each([
+  "Да. The Team Decided To Release On Friday.",
+  "Да. THE TEAM DECIDED TO RELEASE ON FRIDAY.",
+  "Команда. The Team Decided To Release On Friday.",
+  "Итоги: Alice will prepare the report.",
+  "Итоги. We have agreed to the proposal.",
+  "Итоги. John Reviews The Contract.",
+  "Команда. Jane is responsible for the release.",
+  "Релиз. Update the production server.",
+  "Согласовали: The client approved the design.",
+  "Да. Le projet est prêt.",
+])("rejects foreign prose with a Russian prefix %#", async summary => {
+  provider(JSON.stringify({ summary, tasks: [] }));
+  expect((await POST(request())).status).toBe(502);
+  expect(network).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  "Настроить role-based access control",
+  "Внедрить role based access control",
+  "Проверить end-to-end encryption и single sign-on",
+  "Настроить Azure Active Directory для Jane Smith",
+  "Изучить Platform as a Service и denial of service",
+  "Обновить OpenAI SDK, Microsoft SQL Server и GitHub Actions",
+  "Подключить .NET 8 и CI/CD",
+  "Проверить Bring Your Own Key",
+  "Обсудить Windows Defender Advanced Threat Protection",
+  "Внедрить Infrastructure as Code и zero trust network access",
+  "Согласовали документацию для API gateway",
+])("allows Russian actions with foreign terms %#", async title => {
+  const result = {
+    summary: "Команда согласовала техническую задачу.",
+    tasks: [{ title, assignee: "Jane Smith", deadline: "by Friday" }],
+  };
+  provider(JSON.stringify(result));
+  const response = await POST(request());
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual(result);
+  expect(network).toHaveBeenCalledTimes(1);
+});
+
+test("language policy applies to both analysis fields", async () => {
+  const title = "Настроить role-based access control";
+  provider(JSON.stringify({ summary: title, tasks: [{ ...task, title }] }));
+  expect((await POST(request())).status).toBe(200);
+  provider(JSON.stringify({ summary: "Согласовали поручение.", tasks: [
+    { ...task, title: "Да. The Team Decided To Release On Friday." },
+  ] }));
+  expect((await POST(request())).status).toBe(502);
+  expect(network).toHaveBeenCalledTimes(2);
+});
