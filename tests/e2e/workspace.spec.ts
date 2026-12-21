@@ -53,6 +53,11 @@ test("local validation, keyboard and limits", async ({ page }) => {
   const field = page.getByRole("textbox");
   await page.getByRole("button", { name: "Анализировать" }).click();
   await expect(field).toBeFocused();
+  await expect(field).toHaveCSS("outline-style", "none");
+  await expect(page.locator(".source .panehead")).toHaveCSS(
+    "border-bottom-color",
+    "rgb(214, 195, 255)",
+  );
   await shot(page, "validation");
   await expect(page.locator("form").getByRole("alert")).toBeVisible();
   await field.fill("   ");
