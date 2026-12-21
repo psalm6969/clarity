@@ -149,13 +149,11 @@ button:disabled {
   cursor: wait;
   opacity: 0.75;
 }
-button:focus-visible,
-textarea:focus-visible {
+button:focus-visible {
   outline: 2px solid #9877dd;
   outline-offset: 3px;
 }
 .source button:focus-visible,
-.source textarea:focus-visible,
 .bar > button:focus-visible {
   outline-color: #d6c3ff;
 }
@@ -200,6 +198,13 @@ svg.lucide {
   min-height: 66px;
   border-bottom: 1px solid #565461;
   padding-bottom: 20px;
+}
+.source textarea:focus {
+  outline: none;
+}
+.source:has(textarea:focus-visible) .panehead {
+  border-bottom-color: #d6c3ff;
+  box-shadow: 0 1px 0 #d6c3ff;
 }
 .source label {
   gap: 9px;
