@@ -25,7 +25,7 @@ async function backgroundContrast(page, boxes) {
         }, 0);
       const foregrounds = [
         [192, 190, 200], // Light editor secondary text.
-        [105, 99, 116], // Protocol muted task numbers and outline labels.
+        [193, 183, 210], // Protocol secondary text and outline labels.
       ];
       return boxes.map((box, i) => {
         const foreground = luminance(foregrounds[i]);
