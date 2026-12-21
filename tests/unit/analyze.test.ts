@@ -140,3 +140,41 @@ test("90-second deadline interrupts a slow provider", async () => {
   expect(timeout).toHaveBeenCalledWith(90_000);
   expect(network).toHaveBeenCalledTimes(1);
 });
+
+
+test.each([
+  { summary: "The team decided to release on Friday.", tasks: [] },
+  { summary: "Команда обсудила релиз.", tasks: [{ ...task, title: "Update the document" }] },
+  { summary: "Команда: the team decided to release the new product on Friday", tasks: [] },
+  { summary: "12345 🚀", tasks: [] },
+  { summary: "Согласовали релиз.", tasks: [{ ...task, title: "API" }] },
+])("rejects non-Russian prose %#", async result => {
+  provider(JSON.stringify(result));
+  expect((await POST(request())).status).toBe(502);
+  expect(network).toHaveBeenCalledTimes(1);
+});
+
+test("preserves foreign names, technical terms and original deadline", async () => {
+  const result = {
+    summary: "Команда обсудила OpenAI SDK и CI/CD.",
+    tasks: [{ title: "Проверить API gateway и GitHub Actions", assignee: "Jane Smith", deadline: "by Friday" }],
+  };
+  provider(JSON.stringify(result));
+  const response = await POST(request());
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual(result);
+});
+
+test("limits use UTF-16 units after trim, matching the frontend", async () => {
+  const exactly = "😀".repeat(10_000);
+  provider(JSON.stringify(valid));
+  expect((await POST(request(JSON.stringify({ transcript: " " + exactly + " " })))).status).toBe(200);
+  expect((await POST(request(JSON.stringify({ transcript: exactly + "😀" })))).status).toBe(413);
+  expect(network).toHaveBeenCalledTimes(1);
+});
+
+test("escaped characters count toward the actual UTF-8 JSON byte limit", async () => {
+  const transcript = "\u0001".repeat(18_000);
+  expect((await POST(request(JSON.stringify({ transcript })))).status).toBe(413);
+  expect(network).not.toHaveBeenCalled();
+});

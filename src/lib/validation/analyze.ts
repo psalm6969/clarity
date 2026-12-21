@@ -9,13 +9,23 @@ export class AnalysisError extends Error {
 
 const input = z.strictObject({ transcript: z.string().trim().min(1) });
 const text = z.string().trim().min(1);
+// The prompt controls language; this guard catches missing Russian prose and
+// dominant foreign prose while allowing names, abbreviations and technical terms.
+function hasRussianProse(value: string): boolean {
+  const russianWords = value.match(/[А-ЯЁа-яё]{2,}/gu) ?? [];
+  // Capitalized names, acronyms and mixed-case identifiers are common in Russian IT prose.
+  const foreignWords = value.match(/\b[a-z]{2,}\b/g) ?? [];
+  return russianWords.length > 0 && foreignWords.length <= russianWords.length * 3;
+}
+
+const russianText = text.refine(hasRussianProse);
 const metadata = text.refine(value =>
   !/^(?:null|undefined|n\/a|[-–—]|не (?:указан[аоы]?|назначен[аоы]?|определ[её]н[аоы]?)|неизвестно)$/iu.test(value)
 );
 export const analysis = z.strictObject({
-  summary: text,
+  summary: russianText,
   tasks: z.array(z.strictObject({
-    title: text,
+    title: russianText,
     assignee: metadata.nullable(),
     deadline: metadata.nullable(),
   })),
