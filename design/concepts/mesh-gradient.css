@@ -12,8 +12,7 @@
 }
 
 .b .result {
-  background: #443b59;
-  color: #f5f2fa;
+  background: #f9f9fb;
 }
 
 .mesh-gradient {
@@ -88,9 +87,9 @@
   opacity: 0.032;
 }
 
-/* Muted violet reading surface with a soft lavender and indigo falloff. */
+/* Neutral reading surface. Two much weaker fields at opposite edges. */
 .mesh-gradient--light .mesh-field:nth-child(1) {
-  --mesh-color: 100 80 130;
+  --mesh-color: 219 211 239;
   --mesh-strength: 0.36;
   --mesh-duration: 132s;
   --mesh-travel-x: -4%;
@@ -102,7 +101,7 @@
 }
 
 .mesh-gradient--light .mesh-field:nth-child(2) {
-  --mesh-color: 82 88 125;
+  --mesh-color: 213 219 230;
   --mesh-strength: 0.29;
   --mesh-duration: 142s;
   --mesh-travel-x: 4%;
@@ -132,24 +131,22 @@
   border-color: #565461;
 }
 
-.b .result .panehead,
-.b .result .task,
-.b .result .outline,
-.b .result .outline div {
-  border-color: #6c617f;
+.b .result .panehead {
+  border-color: #d5d6df;
 }
 
-.b .result .metadata,
-.b .result .number,
-.b .result .empty p,
-.b .result .outline div,
-.b .result .outline span {
-  color: #c1b7d2;
+.b .outline {
+  border-color: #d8d9e2;
 }
 
-.b .result .actions,
-.b .result .sectiontitle svg {
-  color: #c4b5fd;
+.b .outline div {
+  border-color: #d8d9e2;
+  color: #625f6b;
+}
+
+.b .outline span,
+.b .number {
+  color: #696374;
 }
 
 @media (prefers-reduced-motion: reduce) {
