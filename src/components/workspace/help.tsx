@@ -5,9 +5,12 @@ export function Help() {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <button onClick={() => dialog.current?.showModal()}>
+      <button
+        className="help-button"
+        onClick={() => dialog.current?.showModal()}
+      >
         <CircleHelp />
-        Как это работает?
+        <span className="help-label">Как это работает?</span>
       </button>
       <dialog ref={dialog} aria-labelledby="help">
         <div className="row">
@@ -27,8 +30,9 @@ export function Help() {
           текстом.
         </p>
         <p>
-          Скопируйте итоги или скачайте Markdown до редактирования текста или
-          перезагрузки страницы. Clarity не сохраняет историю встреч.
+          Скопируйте итоги или скачайте протокол в формате Markdown до
+          редактирования текста или перезагрузки страницы. Clarity не сохраняет
+          историю встреч.
         </p>
       </dialog>
     </>

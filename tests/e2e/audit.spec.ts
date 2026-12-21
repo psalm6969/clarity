@@ -132,7 +132,7 @@ test("FE-03/06/09 compatible analysis, long safe result and clipboard refusal", 
   await expect(result.locator("img, script")).toHaveCount(0);
   expect(dialogs).toBe(0);
   const all = result.getByRole("button", { name: "Копировать всё" });
-  const markdown = result.getByRole("button", { name: "Markdown" });
+  const markdown = result.getByRole("button", { name: "Скачать протокол" });
   expect((await all.boundingBox())!.y).toBeLessThan(
     (await result.getByRole("heading", { name: "Резюме" }).boundingBox())!.y,
   );

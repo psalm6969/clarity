@@ -116,7 +116,7 @@ for (const width of [1440, 768, 390, 320]) {
     }
     await expect(source).toBeVisible();
     await shot(page, "idle-" + width);
-    await page.getByText("Загрузить пример").click();
+    await page.getByRole("button", { name: "Загрузить пример" }).click();
     const field = page.getByRole("textbox");
     const transcript = await field.inputValue();
     expect(transcript).toContain("Анна");
@@ -150,7 +150,7 @@ for (const width of [1440, 768, 390, 320]) {
           .toContain(content);
       }
       const download = page.waitForEvent("download");
-      await page.getByRole("button", { name: "Markdown" }).click();
+      await page.getByRole("button", { name: "Скачать протокол" }).click();
       const file = await download;
       expect(file.suggestedFilename()).toBe("clarity.md");
       expect(await readFile(await file.path(), "utf8")).toContain("## Задачи");

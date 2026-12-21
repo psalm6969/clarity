@@ -20,7 +20,8 @@ import {
   limit,
   connectionError,
 } from "./analysis";
-import { Result, ResultActions, Skeleton } from "./result";
+import { EmptyResult, Result, ResultActions, Skeleton } from "./result";
+import { LetterSwap } from "./micro-controls";
 import { MeshBackground } from "./mesh-background";
 
 const subscribe = () => () => {};
@@ -122,7 +123,8 @@ export default function Workspace() {
               {!text.trim() ? (
                 <button
                   type="button"
-                  className="example"
+                  className="example letter-swap-button"
+                  aria-label="Загрузить пример"
                   onClick={() => {
                     edit(example);
                     requestAnimationFrame(() => {
@@ -135,7 +137,7 @@ export default function Workspace() {
                   }}
                 >
                   <FileText />
-                  Загрузить пример
+                  <LetterSwap label="Загрузить пример" />
                 </button>
               ) : (
                 <button
@@ -217,7 +219,7 @@ export default function Workspace() {
               <span className="keys">Ctrl / ⌘ + Enter</span>
               <button
                 ref={retry}
-                className="primary"
+                className="primary tactile-button"
                 disabled={!ready || loading}
               >
                 {loading ? (
@@ -260,21 +262,7 @@ export default function Workspace() {
             ) : loading ? (
               <Skeleton />
             ) : (
-              <div className="empty">
-                <h2>Здесь появятся итоги</h2>
-                <p>
-                  Добавьте расшифровку и запустите анализ, чтобы получить резюме
-                  и задачи.
-                </p>
-                <div className="protocol-outline" aria-hidden="true">
-                  <div>
-                    <span>01</span>Резюме
-                  </div>
-                  <div>
-                    <span>02</span>Задачи
-                  </div>
-                </div>
-              </div>
+              <EmptyResult />
             )}
           </div>
         </div>

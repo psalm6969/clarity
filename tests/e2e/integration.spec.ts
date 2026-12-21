@@ -23,7 +23,7 @@ test("workspace sends the transcript through the real API to mocked Cloud.ru", a
   await expect(field).toHaveValue(transcript);
 
   const pendingDownload = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Markdown" }).click();
+  await page.getByRole("button", { name: "Скачать протокол" }).click();
   const download = await pendingDownload;
   expect(await readFile(await download.path(), "utf8")).toContain("Подготовить отчёт");
   await page.getByRole("button", { name: "Очистить" }).click();

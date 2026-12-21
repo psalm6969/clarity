@@ -1,0 +1,524 @@
+/* Component surfaces and micro-interactions. The approved shell and mesh stay intact. */
+.clarity {
+  --control-lavender: #e1d3ff;
+  --control-ink: #49366d;
+  --control-line: #ded5ef;
+  --card-lavender: #f3effa;
+  --card-border: #e1d9ed;
+  --card-white: #fffdff;
+  --card-shadow: 0 2px 5px #3d2a6920, 0 1px 1px #3d2a6908;
+  --motion-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Tactile 3D Button — keycap face, lower edge, compressed active shadows. */
+.clarity .source .tactile-button {
+  background: linear-gradient(180deg, #e5d9ff 0%, #cfbafa 100%);
+  color: #382355;
+  border: 1px solid #d6c3ff;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  box-shadow:
+    0 4px 0 #8d75b9,
+    0 6px 12px #16102045,
+    inset 0 1px 2px #ffffff9c,
+    inset 0 -2px 4px #5b3c8e1c;
+  transition:
+    transform 180ms var(--motion-ease),
+    box-shadow 180ms var(--motion-ease),
+    background-color 180ms;
+}
+.clarity .source .tactile-button:enabled:hover {
+  background: linear-gradient(180deg, #eee5ff, #d9c6fc);
+  color: #382355;
+}
+.clarity .source .tactile-button:enabled:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #8d75b9,
+    inset 0 2px 4px #4a2a772d;
+}
+.clarity .source .tactile-button:disabled {
+  opacity: 0.75;
+  transform: none;
+  box-shadow:
+    0 2px 0 #8d75b9,
+    inset 0 1px 1px #ffffff60;
+}
+
+/* Fancy Letter Swap: the two copies share a clipped one-line window. */
+.letter-swap {
+  display: inline-flex;
+  white-space: pre;
+  line-height: 1.4;
+}
+.letter-window {
+  display: inline-block;
+  height: 1.4em;
+  overflow: hidden;
+  line-height: 1.4;
+}
+.letter-track {
+  display: flex;
+  flex-direction: column;
+  transition: transform 180ms var(--motion-ease);
+}
+.letter-track > span {
+  display: block;
+  height: 1.4em;
+  white-space: pre;
+}
+.letter-swap-button:hover .letter-track,
+.letter-swap-button:focus-visible .letter-track {
+  transform: translateY(-50%);
+}
+
+/* Fancy Underline To Background: expand the underline behind the text. */
+.clarity .bar > .help-button:enabled:hover {
+  background: transparent;
+}
+.help-label {
+  position: relative;
+  isolation: isolate;
+  padding: 2px 4px;
+  white-space: nowrap;
+}
+.help-label::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #d6c3ff;
+  border-radius: 4px;
+  transform: scaleY(0.07);
+  transform-origin: bottom;
+  transition: transform 220ms var(--motion-ease);
+}
+.help-button:hover .help-label,
+.help-button:focus-visible .help-label {
+  color: #382355;
+}
+.help-button:hover .help-label::before,
+.help-button:focus-visible .help-label::before {
+  transform: scaleY(1);
+}
+
+/* Common control surfaces; a quieter sibling to the primary keycap. */
+.clarity .result .result-actions {
+  gap: 9px;
+  margin-top: 14px;
+}
+.clarity .result .result-actions button {
+  padding: 9px 12px;
+  min-height: 40px;
+  border-radius: 9px;
+  transition:
+    background-color 180ms,
+    box-shadow 180ms,
+    color 180ms,
+    transform 150ms var(--motion-ease);
+}
+.clarity .result .raised-action {
+  color: var(--control-ink);
+  background: #eee7fb;
+  border: 1px solid #d9cbed;
+  box-shadow:
+    0 2px 0 #c6b6e0,
+    0 3px 6px #40285f14,
+    inset 0 1px 0 #ffffffc0;
+}
+.clarity .result .raised-action:hover {
+  background: #e6dcf8;
+  color: #49366d;
+}
+.clarity .result .raised-action:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 #c6b6e0,
+    inset 0 1px 2px #4a2a771f;
+}
+.clarity .result .download-button {
+  color: #49366d;
+  border: 1px solid var(--control-line);
+  background: #faf7ff;
+  box-shadow: 0 1px 2px #38235514;
+}
+.clarity .result .download-button:hover {
+  background: #eee7fb;
+  color: #49366d;
+}
+.clarity .result .download-button:active {
+  transform: scale(0.97);
+}
+
+/* Animate UI’s 150 ms copy-to-check swap and pressed scale. */
+.copy-mark {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  position: relative;
+}
+.copy-mark svg {
+  position: absolute;
+  inset: 1px;
+  transform-origin: center;
+  transition:
+    opacity 150ms var(--motion-ease),
+    transform 150ms var(--motion-ease),
+    filter 150ms var(--motion-ease);
+}
+.copy-mark .copy-glyph {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+.copy-mark .check-glyph {
+  opacity: 0;
+  transform: scale(0.5);
+  filter: blur(2px);
+}
+.copy-button[data-copied] .copy-glyph {
+  opacity: 0;
+  transform: scale(0.5);
+  filter: blur(2px);
+}
+.copy-button[data-copied] .check-glyph {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+  color: #376748;
+}
+.clarity .result .result-section-head .icon-action {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #ded5eb;
+  border-radius: 9px;
+  background: #fffdff;
+  color: #51436e;
+  transition:
+    background-color 150ms,
+    color 150ms,
+    transform 150ms var(--motion-ease);
+}
+.clarity .result .result-section-head .icon-action:enabled:hover {
+  background: #eae3f6;
+  color: #49366d;
+}
+.clarity .result .result-section-head .icon-action:active {
+  transform: scale(0.97);
+}
+.copy-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  border-radius: 7px;
+  padding: 6px 9px;
+  color: #fff;
+  background: #342947;
+  font-size: 12px;
+  width: max-content;
+  max-width: 180px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms,
+    visibility 150ms;
+  z-index: 3;
+}
+.copy-compact:hover .copy-tooltip,
+.copy-compact:focus-within .copy-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+.copy [role="status"]:not(:empty) {
+  bottom: calc(100% + 6px);
+  background: #342947;
+  line-height: 1.4;
+}
+.copy[data-state="error"] [role="status"]:not(:empty) {
+  background: #7d3448;
+}
+
+/* Xevrion's arrow travels toward its tray only after the real local export starts. */
+.download-mark {
+  flex: none;
+  overflow: visible;
+}
+.download-mark .download-arrow {
+  transform-origin: center;
+  transition: transform 200ms var(--motion-ease);
+}
+.download-button:hover .download-arrow,
+.download-button:focus-visible .download-arrow {
+  transform: translateY(1px);
+}
+.download-mark.is-activated .download-arrow {
+  animation: download-into-tray 280ms var(--motion-ease);
+}
+@keyframes download-into-tray {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  55% {
+    transform: translateY(3.5px);
+  }
+}
+
+/* shadcn-style Card and Badge structure with Clarity's own palette. */
+.clarity .result .summary-card {
+  background: var(--card-lavender);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--card-shadow);
+  min-width: 0;
+}
+.clarity .result .result-section-head {
+  gap: 12px;
+}
+.clarity .result .result-section-head h2,
+.clarity .result .loading-tasks h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 18px;
+  line-height: 1.3;
+  min-width: 0;
+}
+.section-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  background: #e7dff5;
+  color: #6343a7;
+  border: 1px solid #dcd0ef;
+  border-radius: 10px;
+}
+.section-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+.clarity .result section .summary {
+  font-size: 17px;
+  line-height: 1.65;
+  letter-spacing: normal;
+  color: #373044;
+  margin: 12px 0 1px;
+}
+.clarity .result .task-section {
+  margin-top: 22px;
+}
+.clarity .result .task-count {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: #ece7f5;
+  color: #65547d;
+  font:
+    600 12px/1 Onest,
+    sans-serif;
+}
+.clarity .result .task-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 10px;
+}
+.clarity .result .task-card {
+  background: var(--card-white);
+  border: 1px solid #e5dfec;
+  border-radius: 13px;
+  box-shadow: 0 2px 4px #3d2a690c;
+  padding: 12px 14px 12px 43px;
+  animation: task-appear 210ms var(--motion-ease) both;
+}
+.clarity .result .task-card::before {
+  left: 14px;
+  top: 12px;
+  color: #716487;
+}
+.task-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.clarity .result .meta {
+  gap: 6px;
+  margin-top: 8px;
+  color: #53456e;
+}
+.clarity .result .task-badge {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid #e3daf1;
+  border-radius: 7px;
+  background: #f1edf8;
+  color: #58496f;
+  font:
+    500 12px/1.4 Onest,
+    sans-serif;
+}
+.task-badge > span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.task-badge svg {
+  color: #76619d;
+  flex: none;
+}
+@keyframes task-appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.clarity .result .task-empty-card {
+  padding: 16px;
+  margin: 10px 0 0;
+  border: 1px dashed #d8cde7;
+  border-radius: 13px;
+  background: #faf7ff;
+}
+
+/* Empty and loading states reuse the same surfaces without fictional content. */
+.clarity .result .result-empty {
+  padding-top: 25px;
+}
+.clarity .result .empty-summary h2 {
+  margin: 12px 0 0;
+  font-size: 21px;
+  line-height: 1.35;
+  letter-spacing: -0.6px;
+}
+.clarity .result .empty-summary p {
+  margin-top: 7px;
+  max-width: 370px;
+  color: #60556e;
+  line-height: 1.55;
+}
+.clarity .result .result-empty .protocol-outline {
+  display: grid;
+  gap: 9px;
+  border: 0;
+  margin-top: 14px;
+}
+.clarity .result .result-empty .protocol-outline div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 13px 15px;
+  border: 1px solid #e5dfec;
+  border-radius: 13px;
+  background: #fffdffb0;
+  color: #625774;
+}
+.protocol-outline svg {
+  color: #8a76b1;
+}
+.clarity .result .loading-title {
+  font-size: 14px;
+  color: #625774;
+  margin: 0 0 14px;
+}
+.clarity .result .skeleton-card .skeleton {
+  padding: 8px 0 0;
+}
+.clarity .result .skeleton i {
+  height: 11px;
+  background: #e2d9ee;
+  margin: 9px 0;
+  border-radius: 5px;
+}
+.loading-tasks {
+  margin-top: 22px;
+  display: grid;
+  gap: 9px;
+}
+.clarity .result .skeleton-task {
+  border: 1px solid #e5dfec;
+  border-radius: 13px;
+  background: var(--card-white);
+  padding: 12px 14px;
+}
+.clarity .result .skeleton-task .skeleton {
+  padding: 0;
+}
+
+@media (max-width: 760px) {
+  .clarity .result .result-actions button {
+    min-height: 44px;
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+  .clarity .result .result-section-head .icon-action {
+    width: 44px;
+    height: 44px;
+  }
+  .clarity .result .summary-card {
+    padding: 14px;
+  }
+  .clarity .result section .summary {
+    font-size: 16px;
+  }
+  .clarity .result .task-card {
+    padding-left: 38px;
+  }
+  .clarity .result .task-card::before {
+    left: 12px;
+  }
+  .help-label {
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 355px) {
+  .clarity .source .tactile-button {
+    padding-inline: 10px;
+  }
+  .clarity .result .result-actions {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter-swap-button:hover .letter-track,
+  .letter-swap-button:focus-visible .letter-track {
+    transform: none;
+  }
+  .clarity .source .tactile-button:enabled:active,
+  .clarity .result .raised-action:active,
+  .clarity .result .download-button:active,
+  .clarity .result .result-section-head .icon-action:active {
+    transform: none;
+  }
+  .copy-mark svg {
+    filter: none !important;
+  }
+  .copy-button[data-copied] .copy-glyph,
+  .copy-mark .check-glyph {
+    transform: none;
+  }
+  .download-button:hover .download-arrow,
+  .download-button:focus-visible .download-arrow {
+    transform: none;
+  }
+}
